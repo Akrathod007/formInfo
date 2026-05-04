@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HTML Notes — Forms</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #080c14;
+  --bg2:      #0e1420;
+  --bg3:      #141c2e;
+  --bg4:      #1a2438;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.11);
+  --text:     #dde3f0;
+  --muted:    #6e7d99;
+  --hint:     #3d4f6e;
+  --white:    #ffffff;
+
+  --blue:   #4d9fff;
+  --green:  #3ecf8e;
+  --amber:  #f5a93a;
+  --pink:   #e879a0;
+  --violet: #9b7eff;
+  --cyan:   #34d4f1;
+
+  --kw:   #79b8ff;
+  --attr: #7ee787;
+  --val:  #f0a05a;
+  --cm:   #3d4f6e;
+  --txt:  #c9d1e0;
+
+  --r:    10px;
+  --r-sm: 6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+/* ── HEADER ── */
+.page-header{
+  padding:3.5rem 2rem 2.5rem;
+  max-width:940px;
+  margin:0 auto;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.page-header::before{
+  content:'';
+  position:absolute;
+  top:-60px; right:-80px;
+  width:340px; height:340px;
+  background:radial-gradient(circle, rgba(77,159,255,0.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+.breadcrumb{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:0.05em;
+  margin-bottom:0.8rem;
+}
+.breadcrumb span{color:var(--blue);}
+.page-header h1{
+  font-size:clamp(2rem,5vw,3rem);
+  font-weight:700;
+  letter-spacing:-0.03em;
+  color:var(--white);
+  line-height:1.1;
+}
+.page-header h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.page-header p{
+  margin-top:0.7rem;
+  font-size:15px;
+  color:var(--muted);
+  max-width:520px;
+}
+.tag-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:1.4rem;
+}
+.tag-pill{
+  font-family:'Fira Code',monospace;
+  font-size:12px;
+  padding:5px 13px;
+  border-radius:20px;
+  border:1px solid;
+  cursor:pointer;
+  text-decoration:none;
+  transition:all 0.18s;
+  font-weight:500;
+}
+.tag-pill:hover{transform:translateY(-2px);filter:brightness(1.2);}
+.tp-form    {color:var(--blue);   border-color:rgba(77,159,255,0.3);  background:rgba(77,159,255,0.07);}
+.tp-input   {color:var(--green);  border-color:rgba(62,207,142,0.3);  background:rgba(62,207,142,0.07);}
+.tp-select  {color:var(--amber);  border-color:rgba(245,169,58,0.3);  background:rgba(245,169,58,0.07);}
+.tp-textarea{color:var(--pink);   border-color:rgba(232,121,160,0.3); background:rgba(232,121,160,0.07);}
+.tp-button  {color:var(--violet); border-color:rgba(155,126,255,0.3); background:rgba(155,126,255,0.07);}
+.tp-label   {color:var(--cyan);   border-color:rgba(52,212,241,0.3);  background:rgba(52,212,241,0.07);}
+.tp-fieldset{color:var(--amber);  border-color:rgba(245,169,58,0.3);  background:rgba(245,169,58,0.07);}
+
+/* ── STICKY NAV ── */
+.sticky-nav{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,12,20,0.94);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:940px;
+  margin:0 auto;
+  display:flex;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.nav-inner::-webkit-scrollbar{display:none;}
+.nav-btn{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;
+  font-weight:500;
+  padding:13px 18px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+  white-space:nowrap;
+  transition:all 0.15s;
+  flex-shrink:0;
+}
+.nav-btn:hover{color:var(--text);}
+.nav-btn.active{color:var(--white);}
+.nav-btn[data-t="form"].active    {border-color:var(--blue);}
+.nav-btn[data-t="input"].active   {border-color:var(--green);}
+.nav-btn[data-t="select"].active  {border-color:var(--amber);}
+.nav-btn[data-t="textarea"].active{border-color:var(--pink);}
+.nav-btn[data-t="button"].active  {border-color:var(--violet);}
+.nav-btn[data-t="label"].active   {border-color:var(--cyan);}
+.nav-btn[data-t="fieldset"].active{border-color:var(--amber);}
+
+/* ── MAIN ── */
+main{
+  max-width:940px;
+  margin:0 auto;
+  padding:2.5rem 2rem 5rem;
+}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── HERO BANNER ── */
+.hero{
+  display:flex;
+  align-items:center;
+  gap:1.2rem;
+  padding:1.5rem 1.75rem;
+  border-radius:var(--r);
+  border:1px solid;
+  margin-bottom:1.6rem;
+  animation:up 0.3s ease both;
+}
+.hero-tag{
+  font-family:'Fira Code',monospace;
+  font-size:1.1rem;
+  font-weight:500;
+  padding:9px 18px;
+  border-radius:var(--r-sm);
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.hero h2{font-size:17px;font-weight:600;color:var(--white);}
+.hero p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.55;}
+
+.h-blue   {background:rgba(77,159,255,0.07);  border-color:rgba(77,159,255,0.22);}
+.h-blue .hero-tag   {color:var(--blue);   background:rgba(77,159,255,0.12);}
+.h-green  {background:rgba(62,207,142,0.07);  border-color:rgba(62,207,142,0.22);}
+.h-green .hero-tag  {color:var(--green);  background:rgba(62,207,142,0.12);}
+.h-amber  {background:rgba(245,169,58,0.07);  border-color:rgba(245,169,58,0.22);}
+.h-amber .hero-tag  {color:var(--amber);  background:rgba(245,169,58,0.12);}
+.h-pink   {background:rgba(232,121,160,0.07); border-color:rgba(232,121,160,0.22);}
+.h-pink .hero-tag   {color:var(--pink);   background:rgba(232,121,160,0.12);}
+.h-violet {background:rgba(155,126,255,0.07); border-color:rgba(155,126,255,0.22);}
+.h-violet .hero-tag {color:var(--violet); background:rgba(155,126,255,0.12);}
+.h-cyan   {background:rgba(52,212,241,0.07);  border-color:rgba(52,212,241,0.22);}
+.h-cyan .hero-tag   {color:var(--cyan);   background:rgba(52,212,241,0.12);}
+
+/* ── GRID LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem;}
+@media(max-width:680px){.two-col{grid-template-columns:1fr;}}
+
+/* ── CARD ── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.25rem 1.5rem;
+  margin-bottom:1.2rem;
+  animation:up 0.3s ease both;
+}
+.card:nth-child(2){animation-delay:0.06s;}
+.card:nth-child(3){animation-delay:0.12s;}
+.card:nth-child(4){animation-delay:0.18s;}
+.card:nth-child(5){animation-delay:0.22s;}
+.clabel{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--hint);
+  margin-bottom:0.85rem;
+}
+.info-p{font-size:14px;color:var(--muted);line-height:1.75;}
+.info-p code,.info-text code{
+  font-family:'Fira Code',monospace;
+  font-size:12.5px;
+  background:var(--bg4);
+  padding:1px 6px;
+  border-radius:4px;
+  color:var(--text);
+}
+
+/* ── CODE BLOCK ── */
+pre{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:1.1rem 1.25rem;
+  font-family:'Fira Code',monospace;
+  font-size:12.5px;
+  line-height:1.85;
+  overflow-x:auto;
+}
+.kw {color:var(--kw);}
+.at {color:var(--attr);}
+.vl {color:var(--val);}
+.cm {color:var(--cm);}
+.tx {color:var(--txt);}
+
+/* ── PREVIEW BOX ── */
+.preview-box{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--r-sm);
+  padding:1.5rem 1.75rem;
+}
+.preview-box label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:5px;
+  letter-spacing:0.04em;
+}
+.preview-box input[type=text],
+.preview-box input[type=email],
+.preview-box input[type=password],
+.preview-box input[type=number],
+.preview-box input[type=date],
+.preview-box input[type=search],
+.preview-box input[type=url],
+.preview-box input[type=tel],
+.preview-box select,
+.preview-box textarea{
+  width:100%;
+  padding:9px 13px;
+  background:var(--bg4);
+  border:1px solid var(--border2);
+  border-radius:var(--r-sm);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  outline:none;
+  transition:border-color 0.15s;
+  margin-bottom:12px;
+}
+.preview-box input:focus,
+.preview-box select:focus,
+.preview-box textarea:focus{border-color:var(--blue);}
+.preview-box input[type=range]{width:100%;accent-color:var(--blue);margin-bottom:12px;}
+.preview-box input[type=color]{width:48px;height:36px;border-radius:6px;border:1px solid var(--border2);background:transparent;cursor:pointer;padding:2px;margin-bottom:12px;}
+.preview-box input[type=checkbox],
+.preview-box input[type=radio]{accent-color:var(--blue);width:15px;height:15px;cursor:pointer;margin-right:6px;}
+.preview-box .check-row{display:flex;align-items:center;margin-bottom:8px;font-size:14px;color:var(--text);}
+.preview-box button,.preview-box input[type=submit],.preview-box input[type=reset]{
+  padding:9px 22px;
+  border-radius:var(--r-sm);
+  border:none;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.15s;
+  margin-right:8px;
+  margin-bottom:8px;
+}
+.preview-box button.btn-primary{background:var(--blue);color:#fff;}
+.preview-box button.btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue);}
+.preview-box button.btn-danger {background:rgba(232,121,160,0.15);color:var(--pink);border:1px solid rgba(232,121,160,0.3);}
+.preview-box button:hover{filter:brightness(1.15);transform:translateY(-1px);}
+.preview-box select option{background:var(--bg3);}
+.preview-box textarea{resize:vertical;min-height:80px;}
+.preview-box fieldset{
+  border:1px solid var(--border2);
+  border-radius:var(--r-sm);
+  padding:1rem 1.25rem;
+}
+.preview-box fieldset legend{
+  font-size:13px;
+  font-weight:600;
+  color:var(--blue);
+  padding:0 8px;
+}
+.file-inp{
+  font-size:13px;
+  color:var(--muted);
+  background:var(--bg4);
+  border:1px dashed var(--border2);
+  border-radius:var(--r-sm);
+  padding:12px;
+  display:block;
+  width:100%;
+  cursor:pointer;
+  margin-bottom:12px;
+}
+.file-inp::file-selector-button{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px;
+  padding:5px 12px;
+  border-radius:4px;
+  cursor:pointer;
+  margin-right:10px;
+}
+
+/* ── ATTR TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;
+  padding:8px 12px;
+  font-size:10.5px;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  color:var(--hint);
+  border-bottom:1px solid var(--border2);
+  font-weight:700;
+}
+tbody td{
+  padding:9px 12px;
+  vertical-align:top;
+  border-bottom:1px solid var(--border);
+  color:var(--text);
+  line-height:1.55;
+}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--bg3);}
+tbody td:first-child{font-family:'Fira Code',monospace;font-size:12px;color:var(--blue);white-space:nowrap;}
+tbody td:nth-child(2){font-family:'Fira Code',monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;}
+tbody td:nth-child(3){color:var(--muted);}
+tbody td code{font-family:'Fira Code',monospace;font-size:11.5px;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;}
+
+/* ── PILLS ── */
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;padding:4px 12px;border-radius:20px;margin-top:10px;
+}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;display:block;flex-shrink:0;}
+.p-tip {background:rgba(62,207,142,0.1);  color:#3ecf8e;}
+.p-tip::before  {background:#3ecf8e;}
+.p-warn{background:rgba(245,169,58,0.1);  color:#f5a93a;}
+.p-warn::before {background:#f5a93a;}
+.p-info{background:rgba(77,159,255,0.1);  color:#4d9fff;}
+.p-info::before {background:#4d9fff;}
+.p-sec {background:rgba(155,126,255,0.1); color:#9b7eff;}
+.p-sec::before  {background:#9b7eff;}
+
+/* ── INPUT TYPE GRID ── */
+.type-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:8px;
+  margin-top:0.5rem;
+}
+.type-chip{
+  background:var(--bg4);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:7px 12px;
+  font-family:'Fira Code',monospace;
+  font-size:12px;
+  color:var(--green);
+  text-align:center;
+}
+
+/* ── ANIM ── */
+@keyframes up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+@media(max-width:600px){
+  header,main{padding-left:1.2rem;padding-right:1.2rem;}
+  .sticky-nav{padding:0;}
+  .nav-btn{padding:11px 13px;font-size:12px;}
+  .hero{flex-direction:column;align-items:flex-start;gap:0.8rem;}
+}
+
+:root {
+  --bg:    #080c14;
+  --bg2:   #0e1420;
+  --bg3:   #141c2e;
+  --bg4:   #1a2438;
+  --bd:    rgba(255,255,255,0.07);
+  --bd2:   rgba(255,255,255,0.12);
+  --text:  #dde3f0;
+  --muted: #6e7d99;
+  --hint:  #3d4f6e;
+  --blue:  #4d9fff;
+  --green: #3ecf8e;
+  --amber: #f5a93a;
+  --pink:  #e879a0;
+  --cyan:  #34d4f1;
+  --violet:#9b7eff;
+  --kw:    #79b8ff;
+  --at:    #7ee787;
+  --vl:    #f0a05a;
+  --cm:    #3d4f6e;
+  --r:     10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+ 
+/* HEADER */
+.ph{padding:3rem 2rem 2rem;max-width:980px;margin:0 auto;border-bottom:1px solid var(--bd);}
+.bc{font-size:12px;color:var(--muted);letter-spacing:.05em;margin-bottom:.6rem;}
+.bc span{color:var(--blue);}
+.ph h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;letter-spacing:-.03em;color:#fff;line-height:1.15;}
+.ph h1 em{font-style:normal;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ph p{margin-top:.6rem;font-size:14px;color:var(--muted);}
+.count-badge{display:inline-flex;align-items:center;gap:6px;margin-top:1rem;padding:5px 14px;border-radius:20px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.25);font-size:13px;color:var(--green);font-weight:600;}
+ 
+/* GRID */
+main{max-width:980px;margin:0 auto;padding:2.5rem 2rem 5rem;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.1rem;}
+ 
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .2s;animation:up .35s ease both;}
+.card:hover{border-color:var(--bd2);transform:translateY(-2px);}
+.card-head{padding:.85rem 1.1rem .7rem;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--bd);}
+.type-badge{font-family:'Fira Code',monospace;font-size:13px;font-weight:500;padding:3px 10px;border-radius:6px;flex-shrink:0;}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+.card-body{padding:1rem 1.1rem;}
+ 
+/* PREVIEW */
+.prev-label{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--hint);margin-bottom:.5rem;}
+.prev{margin-bottom:.9rem;}
+.prev input[type=text],.prev input[type=email],.prev input[type=password],
+.prev input[type=number],.prev input[type=tel],.prev input[type=url],
+.prev input[type=search],.prev input[type=date],.prev input[type=time],
+.prev input[type=datetime-local],.prev input[type=month],.prev input[type=week]{
+  width:100%;padding:8px 11px;background:var(--bg4);border:1px solid var(--bd2);
+  border-radius:6px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;outline:none;transition:border-color .15s;
+}
+.prev input:focus{border-color:var(--blue);}
+.prev input[type=color]{width:44px;height:34px;border-radius:6px;border:1px solid var(--bd2);background:transparent;cursor:pointer;padding:2px;}
+.prev input[type=range]{width:100%;accent-color:var(--blue);}
+.prev input[type=checkbox],.prev input[type=radio]{accent-color:var(--blue);width:15px;height:15px;cursor:pointer;}
+.prev input[type=file]{font-size:12px;color:var(--muted);background:var(--bg4);border:1px dashed var(--bd2);border-radius:6px;padding:8px 10px;display:block;width:100%;cursor:pointer;}
+.prev input[type=file]::file-selector-button{background:var(--bg3);border:1px solid var(--bd2);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;padding:3px 10px;border-radius:4px;cursor:pointer;margin-right:8px;}
+.prev input[type=submit],.prev input[type=reset],.prev input[type=button]{padding:7px 16px;border:none;border-radius:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.prev input[type=submit]{background:var(--blue);color:#fff;}
+.prev input[type=reset]{background:rgba(232,121,160,.15);color:var(--pink);border:1px solid rgba(232,121,160,.3);}
+.prev input[type=button]{background:rgba(155,126,255,.15);color:var(--violet);border:1px solid rgba(155,126,255,.3);}
+.prev input[type=image]{border-radius:6px;max-width:100%;}
+.prev .chk-row{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);}
+.hidden-demo{font-family:'Fira Code',monospace;font-size:11px;background:var(--bg4);padding:6px 10px;border-radius:6px;color:var(--amber);border:1px dashed rgba(245,169,58,.3);}
+.range-val{font-family:'Fira Code',monospace;font-size:12px;color:var(--blue);margin-top:3px;}
+ 
+/* CODE */
+pre{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:.8rem 1rem;font-family:'Fira Code',monospace;font-size:12px;line-height:1.8;overflow-x:auto;margin-top:.5rem;}
+.kw{color:var(--kw);}
+.at{color:var(--at);}
+.vl{color:var(--vl);}
+.cm{color:var(--cm);}
+ 
+/* COLORS */
+.c-blue  .type-badge{color:var(--blue);  background:rgba(77,159,255,.12);}
+.c-green .type-badge{color:var(--green); background:rgba(62,207,142,.12);}
+.c-amber .type-badge{color:var(--amber); background:rgba(245,169,58,.12);}
+.c-pink  .type-badge{color:var(--pink);  background:rgba(232,121,160,.12);}
+.c-cyan  .type-badge{color:var(--cyan);  background:rgba(52,212,241,.12);}
+.c-violet.type-badge-wrap .type-badge{color:var(--violet);background:rgba(155,126,255,.12);}
+.c-blue  .card-head{border-bottom-color:rgba(77,159,255,.12);}
+.c-green .card-head{border-bottom-color:rgba(62,207,142,.12);}
+.c-amber .card-head{border-bottom-color:rgba(245,169,58,.12);}
+.c-pink  .card-head{border-bottom-color:rgba(232,121,160,.12);}
+.c-cyan  .card-head{border-bottom-color:rgba(52,212,241,.12);}
+ 
+/* SECTION DIVIDER */
+.section-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--hint);margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--bd);}
+ 
+/* PILL */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 10px;border-radius:20px;margin-top:8px;}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%;display:block;flex-shrink:0;}
+.p-tip{background:rgba(62,207,142,.1);color:var(--green);}
+.p-tip::before{background:var(--green);}
+.p-warn{background:rgba(245,169,58,.1);color:var(--amber);}
+.p-warn::before{background:var(--amber);}
+ 
+@keyframes up{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.grid .card:nth-child(1){animation-delay:.03s}
+.grid .card:nth-child(2){animation-delay:.06s}
+.grid .card:nth-child(3){animation-delay:.09s}
+.grid .card:nth-child(4){animation-delay:.12s}
+.grid .card:nth-child(5){animation-delay:.15s}
+.grid .card:nth-child(6){animation-delay:.18s}
+ 
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+@media(max-width:600px){.ph,main{padding-left:1.2rem;padding-right:1.2rem;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="page-header">
+  <h1>HTML <em>Forms</em></h1>
+  <p>Everything you need to collect data from users — inputs, buttons, dropdowns, and more. All tags, attributes, and live previews.</p>
+  <div class="tag-row">
+    <a class="tag-pill tp-form"     href="#" onclick="go('form');return false;">&lt;form&gt;</a>
+    <a class="tag-pill tp-input"    href="#" onclick="go('input');return false;">&lt;input&gt;</a>
+    <a class="tag-pill tp-select"   href="#" onclick="go('select');return false;">&lt;select&gt;</a>
+    <a class="tag-pill tp-textarea" href="#" onclick="go('textarea');return false;">&lt;textarea&gt;</a>
+    <a class="tag-pill tp-button"   href="#" onclick="go('button');return false;">&lt;button&gt;</a>
+    <a class="tag-pill tp-label"    href="#" onclick="go('label');return false;">&lt;label&gt;</a>
+    <a class="tag-pill tp-fieldset" href="#" onclick="go('fieldset');return false;">&lt;fieldset&gt;</a>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-t="form"     onclick="go('form')">    &lt;form&gt;</button>
+    <button class="nav-btn"        data-t="input"    onclick="go('input')">   &lt;input&gt;</button>
+    <button class="nav-btn"        data-t="select"   onclick="go('select')">  &lt;select&gt;</button>
+    <button class="nav-btn"        data-t="textarea" onclick="go('textarea')">&lt;textarea&gt;</button>
+    <button class="nav-btn"        data-t="button"   onclick="go('button')">  &lt;button&gt;</button>
+    <button class="nav-btn"        data-t="label"    onclick="go('label')">   &lt;label&gt;</button>
+    <button class="nav-btn"        data-t="fieldset" onclick="go('fieldset')">&lt;fieldset&gt;</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══════════════ FORM ══════════════ -->
+<div id="form" class="section active">
+  <div class="hero h-blue">
+    <div class="hero-tag">&lt;form&gt;</div>
+    <div>
+      <h2>Form Tag</h2>
+      <p>The container that wraps all form elements. It defines where and how the collected data gets sent.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">How It Works</div>
+      <p class="info-p">
+        <code>&lt;form&gt;</code> is a wrapper — it holds all your inputs, buttons, and fields.
+        The <code>action</code> attribute says <em>where</em> to send the data (a URL).
+      </p>
+    </div>
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <label>Name</label>
+        <input type="text" placeholder="Your name">
+        <label>Email</label>
+        <input type="email" placeholder="you@email.com">
+        <button class="btn-primary">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">Example</div>
+<pre><span class="kw">&lt;form</span> <span class="at">action</span>=<span class="vl">"/submit"</span> <span class="at">method</span>=<span class="vl">"post"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"name"</span><span class="kw">&gt;</span><span class="tx">Name</span><span class="kw">&lt;/label&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"text"</span> <span class="at">id</span>=<span class="vl">"name"</span> <span class="at">name</span>=<span class="vl">"name"</span> <span class="at">required</span><span class="kw">&gt;</span>
+
+  <span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"email"</span><span class="kw">&gt;</span><span class="tx">Email</span><span class="kw">&lt;/label&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"email"</span> <span class="at">id</span>=<span class="vl">"email"</span> <span class="at">name</span>=<span class="vl">"email"</span> <span class="at">required</span><span class="kw">&gt;</span>
+
+  <span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"submit"</span><span class="kw">&gt;</span><span class="tx">Submit</span><span class="kw">&lt;/button&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>action</td><td>URL</td><td>Where to send the form data when submitted. Defaults to the current page URL.</td></tr>
+          <tr><td>autocomplete</td><td>on, off</td><td>Turns browser autofill on or off for the whole form.</td></tr>
+          <tr><td>target</td><td>_blank, _self…</td><td>Where to display the response after submission. Works like anchor's target.</td></tr>
+          <tr><td>name</td><td>text</td><td>Name of the form. Used by JavaScript to reference it (<code>document.forms["name"]</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ INPUT ══════════════ -->
+<div id="input" class="section">
+  <div class="hero h-green">
+    <div class="hero-tag">&lt;input&gt;</div>
+    <div>
+      <h2>Input Tag</h2>
+      <p>The most powerful form tag — a single self-closing tag that transforms into 20+ different UI controls by changing its <code style="font-family:Fira Code,monospace;font-size:12px;">type</code>.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Input Types</div>
+    <div class="type-grid">
+      <div class="type-chip">text</div>
+      <div class="type-chip">email</div>
+      <div class="type-chip">password</div>
+      <div class="type-chip">number</div>
+      <div class="type-chip">tel</div>
+      <div class="type-chip">url</div>
+      <div class="type-chip">search</div>
+      <div class="type-chip">date</div>
+      <div class="type-chip">time</div>
+      <div class="type-chip">datetime-local</div>
+      <div class="type-chip">month</div>
+      <div class="type-chip">week</div>
+      <div class="type-chip">color</div>
+      <div class="type-chip">range</div>
+      <div class="type-chip">file</div>
+      <div class="type-chip">checkbox</div>
+      <div class="type-chip">radio</div>
+      <div class="type-chip">hidden</div>
+      <div class="type-chip">submit</div>
+      <div class="type-chip">reset</div>
+      <div class="type-chip">button</div>
+      <div class="type-chip">image</div>
+    </div>
+    <span class="pill p-tip">The type attribute controls everything — always set it explicitly.</span>
+  </div>
+
+ <div class="section-title">Text-based inputs</div>
+<div class="grid">
+ 
+  <!-- text -->
+  <div class="card c-blue">
+    <div class="card-head">
+      <div class="type-badge">type="text"</div>
+      <div class="card-desc">General single-line text input. The default type.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="text" placeholder="Enter any text"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"text"</span>
+  <span class="at">name</span>=<span class="vl">"username"</span>
+  <span class="at">placeholder</span>=<span class="vl">"Enter name"</span>
+  <span class="at">maxlength</span>=<span class="vl">"50"</span>
+  <span class="at">required</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- email -->
+  <div class="card c-blue">
+    <div class="card-head">
+      <div class="type-badge">type="email"</div>
+      <div class="card-desc">Validates email format. Shows email keyboard on mobile.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="email" placeholder="you@example.com"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"email"</span>
+  <span class="at">name</span>=<span class="vl">"email"</span>
+  <span class="at">placeholder</span>=<span class="vl">"you@email.com"</span>
+  <span class="at">required</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- password -->
+  <div class="card c-pink">
+    <div class="card-head">
+      <div class="type-badge">type="password"</div>
+      <div class="card-desc">Hides characters as dots. Used for sensitive input.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="password" placeholder="Min 8 characters"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"password"</span>
+  <span class="at">name</span>=<span class="vl">"password"</span>
+  <span class="at">minlength</span>=<span class="vl">"8"</span>
+  <span class="at">maxlength</span>=<span class="vl">"32"</span>
+  <span class="at">required</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- tel -->
+  <div class="card c-green">
+    <div class="card-head">
+      <div class="type-badge">type="tel"</div>
+      <div class="card-desc">Phone number input. Shows numeric keyboard on mobile.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="tel" placeholder="+91 98765 43210"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"tel"</span>
+  <span class="at">name</span>=<span class="vl">"phone"</span>
+  <span class="at">placeholder</span>=<span class="vl">"+91 98765 43210"</span>
+    </div>
+  </div>
+ 
+  <!-- url -->
+  <div class="card c-green">
+    <div class="card-head">
+      <div class="type-badge">type="url"</div>
+      <div class="card-desc">Validates a URL format (must start with http:// etc).</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="url" placeholder="https://example.com"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"url"</span>
+  <span class="at">name</span>=<span class="vl">"website"</span>
+  <span class="at">placeholder</span>=<span class="vl">"https://..."</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- search -->
+  <div class="card c-cyan">
+    <div class="card-head">
+      <div class="type-badge">type="search"</div>
+      <div class="card-desc">Like text but styled as a search box — shows clear (×) button.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="search" placeholder="Search..."></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"search"</span>
+  <span class="at">name</span>=<span class="vl">"q"</span>
+  <span class="at">placeholder</span>=<span class="vl">"Search..."</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- NUMBER INPUTS -->
+<div class="section-title">Number inputs</div>
+<div class="grid">
+ 
+  <!-- number -->
+  <div class="card c-amber">
+    <div class="card-head">
+      <div class="type-badge">type="number"</div>
+      <div class="card-desc">Accepts only numbers. Shows up/down spinner arrows.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="number" placeholder="0" min="0" max="100" step="5"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"number"</span>
+  <span class="at">name</span>=<span class="vl">"age"</span>
+  <span class="at">min</span>=<span class="vl">"0"</span>
+  <span class="at">max</span>=<span class="vl">"100"</span>
+  <span class="at">value</span>=<span class="vl">"18"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- range -->
+  <div class="card c-amber">
+    <div class="card-head">
+      <div class="type-badge">type="range"</div>
+      <div class="card-desc">A slider control for picking a value within a range.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev">
+        <input type="range" min="0" max="100" value="60" id="rng" oninput="document.getElementById('rv').textContent=this.value">
+        <div class="range-val">Value: <span id="rv">60</span></div>
+      </div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"range"</span>
+  <span class="at">name</span>=<span class="vl">"volume"</span>
+  <span class="at">min</span>=<span class="vl">"0"</span>
+  <span class="at">max</span>=<span class="vl">"100"</span>
+  <span class="at">value</span>=<span class="vl">"50"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- DATE & TIME -->
+<div class="section-title">Date &amp; Time inputs</div>
+<div class="grid">
+ 
+  <!-- date -->
+  <div class="card c-cyan">
+    <div class="card-head">
+      <div class="type-badge">type="date"</div>
+      <div class="card-desc">Opens a calendar date picker. Returns YYYY-MM-DD.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="date" min="2000-01-01" max="2025-12-31"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"date"</span>
+  <span class="at">name</span>=<span class="vl">"dob"</span>
+  <span class="at">min</span>=<span class="vl">"2000-01-01"</span>
+  <span class="at">max</span>=<span class="vl">"2025-12-31"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- time -->
+  <div class="card c-cyan">
+    <div class="card-head">
+      <div class="type-badge">type="time"</div>
+      <div class="card-desc">Time picker — returns HH:MM format (24-hour).</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="time"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"time"</span>
+  <span class="at">name</span>=<span class="vl">"meeting_time"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- datetime-local -->
+  <div class="card c-cyan">
+    <div class="card-head">
+      <div class="type-badge">type="datetime-local"</div>
+      <div class="card-desc">Picks both date and time together. No timezone info.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="datetime-local"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"datetime-local"</span>
+  <span class="at">name</span>=<span class="vl">"event_at"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- month -->
+  <div class="card c-green">
+    <div class="card-head">
+      <div class="type-badge">type="month"</div>
+      <div class="card-desc">Picks a month + year. Returns YYYY-MM.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="month"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"month"</span>
+  <span class="at">name</span>=<span class="vl">"billing_month"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- week -->
+  <div class="card c-green">
+    <div class="card-head">
+      <div class="type-badge">type="week"</div>
+      <div class="card-desc">Picks a specific week of a year. Returns YYYY-Www.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="week"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"week"</span>
+  <span class="at">name</span>=<span class="vl">"sprint_week"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- CHOICE INPUTS -->
+<div class="section-title">Choice inputs</div>
+<div class="grid">
+ 
+  <!-- checkbox -->
+  <div class="card c-blue">
+    <div class="card-head">
+      <div class="type-badge">type="checkbox"</div>
+      <div class="card-desc">A toggle box — checked or unchecked. Use same name for a group.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev" style="display:flex;flex-direction:column;gap:6px;">
+        <div class="chk-row"><input type="checkbox" id="ch1" checked><label for="ch1">HTML</label></div>
+        <div class="chk-row"><input type="checkbox" id="ch2"><label for="ch2">CSS</label></div>
+      </div>
+      <pre><span class="cm">&lt;!-- Each has same name,</span>
+<span class="cm">     different value --&gt;</span>
+<span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"checkbox"</span>
+  <span class="at">name</span>=<span class="vl">"skills"</span>
+  <span class="at">value</span>=<span class="vl">"html"</span>
+  <span class="at">checked</span><span class="kw">&gt;</span> HTML
+<span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"checkbox"</span>
+  <span class="at">name</span>=<span class="vl">"skills"</span>
+  <span class="at">value</span>=<span class="vl">"css"</span><span class="kw">&gt;</span> CSS</pre>
+    </div>
+  </div>
+ 
+  <!-- radio -->
+  <div class="card c-blue">
+    <div class="card-head">
+      <div class="type-badge">type="radio"</div>
+      <div class="card-desc">Select one from a group. Same name = one group.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev" style="display:flex;flex-direction:column;gap:6px;">
+        <div class="chk-row"><input type="radio" name="plan" id="rf" value="free" checked><label for="rf">Free</label></div>
+        <div class="chk-row"><input type="radio" name="plan" id="rp" value="pro"><label for="rp">Pro</label></div>
+      </div>
+      <pre><span class="cm">&lt;!-- Same name = one group.</span>
+<span class="cm">     Only 1 can be chosen --&gt;</span>
+<span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"radio"</span>
+  <span class="at">name</span>=<span class="vl">"plan"</span>
+  <span class="at">value</span>=<span class="vl">"free"</span>
+  <span class="at">checked</span><span class="kw">&gt;</span> Free
+<span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"radio"</span>
+  <span class="at">name</span>=<span class="vl">"plan"</span>
+  <span class="at">value</span>=<span class="vl">"pro"</span><span class="kw">&gt;</span> Pro</pre>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- SPECIAL INPUTS -->
+<div class="section-title">Special inputs</div>
+<div class="grid">
+ 
+  <!-- color -->
+  <div class="card c-pink">
+    <div class="card-head">
+      <div class="type-badge">type="color"</div>
+      <div class="card-desc">Opens the OS color picker. Returns a hex value (#rrggbb).</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev" style="display:flex;align-items:center;gap:10px;">
+        <input type="color" value="#4d9fff" id="cp" oninput="document.getElementById('cv').textContent=this.value">
+        <span id="cv" style="font-family:'Fira Code',monospace;font-size:13px;color:var(--muted);">#4d9fff</span>
+      </div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"color"</span>
+  <span class="at">name</span>=<span class="vl">"theme_color"</span>
+  <span class="at">value</span>=<span class="vl">"#4d9fff"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- file -->
+  <div class="card c-amber">
+    <div class="card-head">
+      <div class="type-badge">type="file"</div>
+      <div class="card-desc">Opens file browser. Use accept to filter allowed types.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="file" accept="image/*"></div>
+      <pre><span class="cm">&lt;!-- Single image --&gt;</span>
+<span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"file"</span>
+  <span class="at">name</span>=<span class="vl">"photo"</span>
+ 
+<span class="cm">&lt;!-- Multiple PDFs --&gt;</span>
+<span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"file"</span>
+  <span class="at">name</span>=<span class="vl">"docs"</span>
+  <span class="at">accept</span>=<span class="vl">".pdf"</span>
+  <span class="at">multiple</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- hidden -->
+  <div class="card c-amber">
+    <div class="card-head">
+      <div class="type-badge">type="hidden"</div>
+      <div class="card-desc">Invisible to users — sends data silently with the form.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">What the user sees</div>
+      <div class="prev">
+        <div class="hidden-demo">&#x1F441; invisible — no UI rendered</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Sends: token = "abc123xyz" with form data</div>
+      </div>
+      <pre><span class="cm">&lt;!-- User never sees this --&gt;</span>
+<span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"hidden"</span>
+  <span class="at">name</span>=<span class="vl">"csrf_token"</span>
+  <span class="at">value</span>=<span class="vl">"abc123xyz"</span><span class="kw">&gt;</span></pre>
+      <span class="pill p-tip">Used for security tokens, user IDs, page tracking.</span>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- BUTTON INPUTS -->
+<div class="section-title">Button-type inputs</div>
+<div class="grid">
+ 
+  <!-- submit -->
+  <div class="card c-blue">
+    <div class="card-head">
+      <div class="type-badge">type="submit"</div>
+      <div class="card-desc">Submits the form. Same as &lt;button type="submit"&gt;.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="submit" value="Submit Form"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"submit"</span>
+  <span class="at">value</span>=<span class="vl">"Submit Form"</span><span class="kw">&gt;</span>
+ 
+<span class="cm">&lt;!-- Or use button tag instead --&gt;</span>
+<span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"submit"</span><span class="kw">&gt;</span>
+  Submit Form
+<span class="kw">&lt;/button&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- reset -->
+  <div class="card c-pink">
+    <div class="card-head">
+      <div class="type-badge">type="reset"</div>
+      <div class="card-desc">Clears all fields in the form back to their default values.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="reset" value="Clear Form"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"reset"</span>
+  <span class="at">value</span>=<span class="vl">"Clear Form"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- button -->
+  <div class="card c-cyan">
+    <div class="card-head">
+      <div class="type-badge">type="button"</div>
+      <div class="card-desc">A button that does nothing by default — use with JavaScript.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev"><input type="button" value="Click Me" onclick="alert('Hello!')"></div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"button"</span>
+  <span class="at">value</span>=<span class="vl">"Click Me"</span>
+  <span class="at">onclick</span>=<span class="vl">"myFunction()"</span><span class="kw">&gt;</span></pre>
+    </div>
+  </div>
+ 
+  <!-- image -->
+  <div class="card c-green">
+    <div class="card-head">
+      <div class="type-badge">type="image"</div>
+      <div class="card-desc">An image that acts as a submit button. Submits click coordinates.</div>
+    </div>
+    <div class="card-body">
+      <div class="prev-label">Preview</div>
+      <div class="prev">
+        <input type="image"
+          src="https://placehold.co/120x36/4d9fff/ffffff?text=Submit"
+          alt="Submit"
+          style="border-radius:6px;cursor:pointer;">
+      </div>
+      <pre><span class="kw">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"image"</span>
+  <span class="at">src</span>=<span class="vl">"submit-btn.png"</span>
+  <span class="at">alt</span>=<span class="vl">"Submit"</span>
+  <span class="at">width</span>=<span class="vl">"120"</span>
+  <span class="at">height</span>=<span class="vl">"36"</span><span class="kw">&gt;</span></pre>
+      <span class="pill p-tip">Rare in modern HTML — prefer CSS-styled &lt;button&gt; instead.</span>
+    </div>
+  </div>
+ 
+</div>
+  <div class="card">
+    <div class="clabel">All Attributes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>type</td><td>text, email, password…</td><td>Defines the kind of input control rendered. Most important attribute.</td></tr>
+          <tr><td>name</td><td>text</td><td>Key sent to the server with the value. Without this, the input is ignored on submit.</td></tr>
+          <tr><td>value</td><td>text</td><td>Default/pre-filled value in the input. For checkboxes/radios, the value sent when checked.</td></tr>
+          <tr><td>placeholder</td><td>text</td><td>Hint text shown when the input is empty. Disappears on typing.</td></tr>
+          <tr><td>required</td><td>(boolean)</td><td>Makes the field mandatory. Form won't submit if left blank.</td></tr>
+          <tr><td>disabled</td><td>(boolean)</td><td>Grays out the input — user cannot interact. Value is NOT sent on submit.</td></tr>
+          <tr><td>readonly</td><td>(boolean)</td><td>User can see but not edit the value. Value IS sent on submit.</td></tr>
+          <tr><td>maxlength</td><td>number</td><td>Max characters allowed for text-based inputs.</td></tr>
+          <tr><td>minlength</td><td>number</td><td>Minimum characters required before submission.</td></tr>
+          <tr><td>min / max</td><td>number / date</td><td>Sets range for number, range, and date inputs.</td></tr>
+          <tr><td>step</td><td>number</td><td>Increment for number/range (e.g. <code>step="5"</code> jumps by 5).</td></tr>
+          <tr><td>autocomplete</td><td>on, off, email…</td><td>Enables/disables browser autofill. Can specify type like <code>email</code>, <code>name</code>.</td></tr>
+          <tr><td>autofocus</td><td>(boolean)</td><td>Automatically focuses this input when the page loads.</td></tr>
+          <tr><td>multiple</td><td>(boolean)</td><td>Allows multiple values — for email (comma-separated) and file inputs.</td></tr>
+          <tr><td>accept</td><td>MIME / extension</td><td>Filters file types in file inputs (e.g. <code>image/*</code>, <code>.pdf</code>).</td></tr>
+          <tr><td>checked</td><td>(boolean)</td><td>Pre-checks a checkbox or radio button.</td></tr>
+          <tr><td>id</td><td>text</td><td>Used to link with a <code>&lt;label for="..."&gt;</code> for accessibility.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-warn">name attribute is mandatory — without it the value won't be sent to the server.</span>
+  </div>
+</div>
+
+<!-- ══════════════ SELECT ══════════════ -->
+<div id="select" class="section">
+  <div class="hero h-amber">
+    <div class="hero-tag">&lt;select&gt;</div>
+    <div>
+      <h2>Select Tag (Dropdown)</h2>
+      <p>Creates a dropdown menu. Options are defined with <code style="font-family:Fira Code,monospace;font-size:12px;">&lt;option&gt;</code> tags inside, and grouped with <code style="font-family:Fira Code,monospace;font-size:12px;">&lt;optgroup&gt;</code>.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <label>Favourite Language</label>
+        <select>
+          <option value="">-- Choose --</option>
+          <optgroup label="Frontend">
+            <option>HTML</option>
+            <option>CSS</option>
+            <option>JavaScript</option>
+          </optgroup>
+          <optgroup label="Backend">
+            <option>Python</option>
+            <option>Node.js</option>
+            <option>PHP</option>
+          </optgroup>
+        </select>
+        <label>Multiple select (hold Ctrl)</label>
+        <select multiple style="height:100px;">
+          <option>Reading</option>
+          <option>Coding</option>
+          <option>Gaming</option>
+          <option>Music</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clabel">Example</div>
+<pre><span class="cm">&lt;!-- Basic dropdown --&gt;</span>
+<span class="kw">&lt;select</span> <span class="at">name</span>=<span class="vl">"language"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">""</span><span class="kw">&gt;</span><span class="tx">-- Choose --</span><span class="kw">&lt;/option&gt;</span>
+
+  <span class="kw">&lt;optgroup</span> <span class="at">label</span>=<span class="vl">"Frontend"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">"html"</span><span class="kw">&gt;</span><span class="tx">HTML</span><span class="kw">&lt;/option&gt;</span>
+    <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">"css"</span><span class="kw">&gt;</span> <span class="tx">CSS</span><span class="kw">&lt;/option&gt;</span>
+  <span class="kw">&lt;/optgroup&gt;</span>
+
+  <span class="kw">&lt;optgroup</span> <span class="at">label</span>=<span class="vl">"Backend"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">"py"</span><span class="kw">&gt;</span><span class="tx">Python</span><span class="kw">&lt;/option&gt;</span>
+  <span class="kw">&lt;/optgroup&gt;</span>
+<span class="kw">&lt;/select&gt;</span>
+
+<span class="cm">&lt;!-- Multiple selection --&gt;</span>
+<span class="kw">&lt;select</span> <span class="at">name</span>=<span class="vl">"hobbies"</span> <span class="at">multiple</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">"reading"</span><span class="kw">&gt;</span><span class="tx">Reading</span><span class="kw">&lt;/option&gt;</span>
+  <span class="kw">&lt;option</span> <span class="at">value</span>=<span class="vl">"coding"</span>  <span class="at">selected</span><span class="kw">&gt;</span><span class="tx">Coding</span><span class="kw">&lt;/option&gt;</span>
+<span class="kw">&lt;/select&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes — &lt;select&gt;</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>name</td><td>text</td><td>Key sent to server. Required for data to be submitted.</td></tr>
+          <tr><td>multiple</td><td>(boolean)</td><td>Allows selecting more than one option (hold Ctrl/Cmd).</td></tr>
+          <tr><td>size</td><td>number</td><td>Number of visible rows shown without scrolling.</td></tr>
+          <tr><td>required</td><td>(boolean)</td><td>User must select an option before submitting.</td></tr>
+          <tr><td>disabled</td><td>(boolean)</td><td>Disables the entire dropdown.</td></tr>
+          <tr><td>autofocus</td><td>(boolean)</td><td>Focuses this dropdown when page loads.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <br>
+    <div class="clabel">All Attributes — &lt;option&gt;</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>value</td><td>text</td><td>The data sent to the server when this option is chosen.</td></tr>
+          <tr><td>selected</td><td>(boolean)</td><td>Makes this option pre-selected when page loads.</td></tr>
+          <tr><td>disabled</td><td>(boolean)</td><td>Grays out this option — user cannot choose it.</td></tr>
+          <tr><td>label</td><td>text</td><td>Alternative display text for the option.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-tip">Always add an empty first option as a placeholder: &lt;option value=""&gt;-- Choose --&lt;/option&gt;</span>
+  </div>
+</div>
+
+<!-- ══════════════ TEXTAREA ══════════════ -->
+<div id="textarea" class="section">
+  <div class="hero h-pink">
+    <div class="hero-tag">&lt;textarea&gt;</div>
+    <div>
+      <h2>Textarea Tag</h2>
+      <p>A multi-line text input — used for comments, messages, descriptions, or any long-form text.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <label>Your Message</label>
+        <textarea placeholder="Write your message here..." rows="5"></textarea>
+        <label>Feedback (resizable)</label>
+        <textarea placeholder="Tell us what you think..." style="min-height:70px;resize:both;"></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clabel">Example</div>
+<pre><span class="cm">&lt;!-- Basic textarea --&gt;</span>
+<span class="kw">&lt;textarea</span>
+  <span class="at">name</span>=<span class="vl">"message"</span>
+  <span class="at">rows</span>=<span class="vl">"5"</span>
+  <span class="at">cols</span>=<span class="vl">"40"</span>
+  <span class="at">placeholder</span>=<span class="vl">"Write here..."</span>
+  <span class="at">maxlength</span>=<span class="vl">"500"</span>
+  <span class="at">required</span><span class="kw">&gt;
+&lt;/textarea&gt;</span>
+
+<span class="cm">&lt;!-- Pre-filled content --&gt;</span>
+<span class="kw">&lt;textarea</span> <span class="at">name</span>=<span class="vl">"bio"</span><span class="kw">&gt;</span>
+<span class="tx">  Hello, I'm a developer...</span>
+<span class="kw">&lt;/textarea&gt;</span>
+
+<span class="cm">&lt;!-- No resize allowed --&gt;</span>
+<span class="kw">&lt;textarea</span>
+  <span class="at">name</span>=<span class="vl">"notes"</span>
+  <span class="at">style</span>=<span class="vl">"resize: none"</span><span class="kw">&gt;
+&lt;/textarea&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>name</td><td>text</td><td>Key sent to the server. Required for data submission.</td></tr>
+          <tr><td>rows</td><td>number</td><td>Sets the visible height in lines (default is 2).</td></tr>
+          <tr><td>cols</td><td>number</td><td>Sets the visible width in characters. Usually controlled with CSS instead.</td></tr>
+          <tr><td>placeholder</td><td>text</td><td>Hint text shown inside when empty.</td></tr>
+          <tr><td>maxlength</td><td>number</td><td>Maximum number of characters allowed.</td></tr>
+          <tr><td>minlength</td><td>number</td><td>Minimum characters required before submission.</td></tr>
+          <tr><td>required</td><td>(boolean)</td><td>Makes the textarea mandatory.</td></tr>
+          <tr><td>readonly</td><td>(boolean)</td><td>User can read but not edit the content.</td></tr>
+          <tr><td>disabled</td><td>(boolean)</td><td>Completely disables the textarea.</td></tr>
+          <tr><td>autofocus</td><td>(boolean)</td><td>Focuses this textarea on page load.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-info">Content goes between the tags — not in a value attribute like input.</span>
+  </div>
+</div>
+
+<!-- ══════════════ BUTTON ══════════════ -->
+<div id="button" class="section">
+  <div class="hero h-violet">
+    <div class="hero-tag">&lt;button&gt;</div>
+    <div>
+      <h2>Button Tag</h2>
+      <p>A clickable button. More flexible than <code style="font-family:Fira Code,monospace;font-size:12px;">&lt;input type="submit"&gt;</code> — can contain HTML like icons, images, or styled text inside.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <button class="btn-primary">Submit Form</button>
+        <button class="btn-outline">Cancel</button>
+        <button class="btn-danger">Delete</button>
+        <br>
+        <button class="btn-primary" disabled style="opacity:0.4;cursor:not-allowed;">Disabled</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clabel">Example</div>
+<pre><span class="cm">&lt;!-- Submit button (inside a form) --&gt;</span>
+<span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"submit"</span><span class="kw">&gt;</span>
+  <span class="tx">Submit</span>
+<span class="kw">&lt;/button&gt;</span>
+
+<span class="cm">&lt;!-- Reset all fields --&gt;</span>
+<span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"reset"</span><span class="kw">&gt;</span>
+  <span class="tx">Clear Form</span>
+<span class="kw">&lt;/button&gt;</span>
+
+<span class="cm">&lt;!-- Just a regular button (JS action) --&gt;</span>
+<span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"button"</span>
+        <span class="at">onclick</span>=<span class="vl">"doSomething()"</span><span class="kw">&gt;</span>
+  <span class="tx">Click Me</span>
+<span class="kw">&lt;/button&gt;</span>
+
+<span class="cm">&lt;!-- Disabled button --&gt;</span>
+<span class="kw">&lt;button</span> <span class="at">type</span>=<span class="vl">"submit"</span> <span class="at">disabled</span><span class="kw">&gt;</span>
+  <span class="tx">Loading...</span>
+<span class="kw">&lt;/button&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>type</td><td>submit, reset, button</td><td><code>submit</code> sends the form. <code>reset</code> clears all fields. <code>button</code> does nothing by default — use with JS.</td></tr>
+          <tr><td>disabled</td><td>(boolean)</td><td>Grays out the button and prevents clicking.</td></tr>
+          <tr><td>name</td><td>text</td><td>Name sent with the form data when this button is clicked.</td></tr>
+          <tr><td>value</td><td>text</td><td>Value sent with the form data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-warn">Always set type="button" for JS buttons — default type is submit which can accidentally submit the form.</span>
+  </div>
+</div>
+
+<!-- ══════════════ LABEL ══════════════ -->
+<div id="label" class="section">
+  <div class="hero h-cyan">
+    <div class="hero-tag">&lt;label&gt;</div>
+    <div>
+      <h2>Label Tag</h2>
+      <p>Adds a visible name to an input field. Clicking the label focuses the linked input — improves accessibility and usability.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <label for="uname">Username (click label to focus)</label>
+        <input type="text" id="uname" placeholder="Try clicking the label above">
+        <label for="agree2" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:0;">
+          <input type="checkbox" id="agree2" style="margin-bottom:0;">
+          I agree to the terms
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clabel">Example</div>
+<pre><span class="cm">&lt;!-- Method 1: using "for" + "id" --&gt;</span>
+<span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"email"</span><span class="kw">&gt;</span><span class="tx">Email Address</span><span class="kw">&lt;/label&gt;</span>
+<span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"email"</span> <span class="at">id</span>=<span class="vl">"email"</span> <span class="at">name</span>=<span class="vl">"email"</span><span class="kw">&gt;</span>
+
+<span class="cm">&lt;!-- Method 2: wrap input inside label --&gt;</span>
+<span class="kw">&lt;label&gt;</span>
+  <span class="tx">Phone Number</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"tel"</span> <span class="at">name</span>=<span class="vl">"phone"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/label&gt;</span>
+
+<span class="cm">&lt;!-- Label for checkbox --&gt;</span>
+<span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"agree"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"checkbox"</span> <span class="at">id</span>=<span class="vl">"agree"</span><span class="kw">&gt;</span>
+  <span class="tx">I accept the terms</span>
+<span class="kw">&lt;/label&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>for</td><td>input's id</td><td>Links the label to an input by matching the input's <code>id</code>. Clicking the label focuses that input.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-sec">Two ways to link: use for="id" OR wrap the input inside the label tag.</span>
+  </div>
+</div>
+
+<!-- ══════════════ FIELDSET ══════════════ -->
+<div id="fieldset" class="section">
+  <div class="hero h-amber">
+    <div class="hero-tag">&lt;fieldset&gt;</div>
+    <div>
+      <h2>Fieldset &amp; Legend Tags</h2>
+      <p>Groups related inputs visually and semantically. <code style="font-family:Fira Code,monospace;font-size:12px;">&lt;legend&gt;</code> provides the group title shown inside the border.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="clabel">Live Preview</div>
+      <div class="preview-box">
+        <fieldset>
+          <legend>Personal Info</legend>
+          <label>Full Name</label>
+          <input type="text" placeholder="Ravi Patel">
+          <label>Email</label>
+          <input type="email" placeholder="ravi@email.com">
+        </fieldset>
+        <br>
+        <fieldset>
+          <legend>Preferences</legend>
+          <div class="check-row"><input type="radio" name="theme" id="lt"><label for="lt" style="margin-bottom:0;cursor:pointer">Light Mode</label></div>
+          <div class="check-row"><input type="radio" name="theme" id="dk"><label for="dk" style="margin-bottom:0;cursor:pointer">Dark Mode</label></div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clabel">Example</div>
+<pre><span class="kw">&lt;fieldset&gt;</span>
+  <span class="kw">&lt;legend&gt;</span><span class="tx">Personal Info</span><span class="kw">&lt;/legend&gt;</span>
+
+  <span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"fname"</span><span class="kw">&gt;</span><span class="tx">Name</span><span class="kw">&lt;/label&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"text"</span> <span class="at">id</span>=<span class="vl">"fname"</span>
+         <span class="at">name</span>=<span class="vl">"fname"</span><span class="kw">&gt;</span>
+
+  <span class="kw">&lt;label</span> <span class="at">for</span>=<span class="vl">"femail"</span><span class="kw">&gt;</span><span class="tx">Email</span><span class="kw">&lt;/label&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"email"</span> <span class="at">id</span>=<span class="vl">"femail"</span>
+         <span class="at">name</span>=<span class="vl">"email"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/fieldset&gt;</span>
+
+<span class="cm">&lt;!-- Disabled entire group --&gt;</span>
+<span class="kw">&lt;fieldset</span> <span class="at">disabled</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;legend&gt;</span><span class="tx">Billing (unavailable)</span><span class="kw">&lt;/legend&gt;</span>
+  <span class="kw">&lt;input</span> <span class="at">type</span>=<span class="vl">"text"</span> <span class="at">name</span>=<span class="vl">"card"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/fieldset&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">All Attributes — &lt;fieldset&gt;</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribute</th><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>disabled</td><td>(boolean)</td><td>Disables ALL inputs inside the fieldset at once — a powerful shortcut.</td></tr>
+          <tr><td>name</td><td>text</td><td>Name for the fieldset — used in JavaScript to reference the group.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="pill p-tip">Use fieldset disabled to disable an entire section (e.g. payment fields when "pay later" is selected).</span>
+    <br>
+    <div class="clabel" style="margin-top:1rem;">All Attributes — &lt;legend&gt;</div>
+    <p class="info-p"><code>&lt;legend&gt;</code> has no specific attributes beyond globals like <code>id</code>, <code>class</code>, and <code>style</code>. Its text content is the group label displayed in the border.</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+function go(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('[data-t="' + id + '"]').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
